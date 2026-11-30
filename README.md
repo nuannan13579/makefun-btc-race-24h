@@ -38,7 +38,9 @@ shim. It speaks `agent-fun/bars-replay/v1` (NDJSON stdin/stdout).
 node cli/makefun.mjs grade-local --kit <kit> --bot . --driver process
 ```
 
-Dev window: net PnL **+$8.76**, 4 trades, max drawdown **1.07%**
-(official harness, process driver). For comparison, every kit
+Dev window: net PnL **+$16.86**, 4 trades, max drawdown **1.07%**
+(official harness, process driver). v1 (take-profit +2.5%) scored
++$8.76; v2 banks the rally leg at +2.0% instead of trailing back
+down from its +2.25% peak. For comparison, every kit
 baseline loses on the same window: EMA-cross -86.30, RSI-Bollinger
 -48.08, buy-and-hold -2.77, momentum -3.26.

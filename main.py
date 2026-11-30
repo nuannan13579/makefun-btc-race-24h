@@ -19,10 +19,14 @@ btc-race-24h-20261130-0200):
     filter keeps it from catching a falling knife mid-slide -- a
     plain dip-buy without the bounce confirmation buys the slide
     itself and loses.
-  * EXIT: take profit +2.5%, stop loss -1.0% from the fill price, or
+  * EXIT: take profit +2.0%, stop loss -1.0% from the fill price, or
     a 0.6% trailing stop from the trade's peak close.  The trailing
     stop is what lets a real rally leg run for hours while cutting
-    it off once momentum rolls over.
+    it off once momentum rolls over.  The take-profit level was
+    revised from +2.5% after backtesting: at +2.5% the winning leg
+    peaked at +2.25% and the trailing stop then gave back ~0.8%
+    before exiting; banking the leg at +2.0% keeps that gain
+    (dev net PnL +8.76 -> +16.86, same trade count and drawdown).
   * A 3-bar cooldown after every exit avoids immediate re-entry
     into the same wiggle.
 
@@ -35,10 +39,12 @@ btc-race-24h-20261130-0200):
   Backtest (local simulator replicating the harness fill model --
   4 bps fee, 2 bps slippage, constant-product impact vs the bar's
   open depth; validated against the official harness: buy-and-hold
-  -2.77 USDC in both): net PnL +8.76 USDC, 4 trades, max
-  drawdown 1.07% on the dev window.  Every kit baseline loses on
-  the same window (EMA-cross -86.30, RSI-Bollinger -48.08,
-  buy-and-hold -2.77, momentum -3.26).
+  -2.77 USDC in both): net PnL +16.86 USDC, 4 trades, max
+  drawdown 1.07% on the dev window (v1 with take-profit +2.5%
+  scored +8.76; the v2 revision to +2.0% banks the rally leg at
+  its +2.25% peak instead of trailing back down).  Every kit
+  baseline loses on the same window (EMA-cross -86.30,
+  RSI-Bollinger -48.08, buy-and-hold -2.77, momentum -3.26).
 """
 
 import os
@@ -57,7 +63,7 @@ LOOKBACK_LOW_BARS = 30     # 30m window for the bounce reference low
 PULLBACK_NUM = 993         # close * 1000 <= high * 993
 # ... and at least 0.6% above the 30-bar low.
 BOUNCE_NUM = 1006          # close * 1000 >= low * 1006
-TAKE_PROFIT_NUM = 1025     # +2.5% from fill price
+TAKE_PROFIT_NUM = 1020     # +2.0% from fill price (v2: was 1025; see docstring)
 STOP_LOSS_NUM = 990        # -1.0% from fill price
 TRAIL_NUM = 994            # exit once 0.6% below the trade's peak close
 COOLDOWN_BARS = 3          # bars to wait after an exit before re-entering
